@@ -1683,7 +1683,7 @@ def face_attendance_view():
             SELECT s.id, s.student_id, s.full_name, s.course_name
             FROM students s
             WHERE s.university_id = ? AND s.enrollment_status = 'Active'
-            ORDER BY s.id ASC LIMIT 4
+            ORDER BY s.id ASC LIMIT 6
         """, (uni_id,))
         sample_students = [dict(r) for r in cursor.fetchall()]
 

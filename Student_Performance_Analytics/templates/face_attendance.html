@@ -510,6 +510,10 @@
         }
     }
 
+    const activeStudentName = "{{ sample_students[0].full_name if sample_students else 'K. Karthik Raja' }}";
+    const activeStudentCode = "{{ sample_students[0].student_id if sample_students else 'STU1000' }}";
+    const activeUniName = "{{ current_user.university_name if current_user and current_user.university_name else 'Dhanalakshmi Srinivasan University' }}";
+
     // Virtual Classroom Camera Generator (guarantees 100% demo on any PC/Server)
     function startVirtualCamera() {
         stopActiveStream();
@@ -522,7 +526,7 @@
         virtualCanvas.height = 480;
 
         setCameraStatus(true, 'Virtual Camera Active');
-        showFeedback('Virtual Camera Active', 'Simulating live biometric classroom feed for student Aarav Mehta (APEX-24-001). Click "Scan & Mark Attendance" to verify.', 'info');
+        showFeedback('Virtual Camera Active', `Simulating live biometric classroom feed for ${activeStudentName} (${activeStudentCode}) - ${activeUniName}. Click <strong>"Scan & Mark Attendance"</strong> to verify.`, 'info');
 
         if (virtualCamInterval) clearInterval(virtualCamInterval);
 
@@ -532,10 +536,10 @@
 
         virtualCamInterval = setInterval(() => {
             tick++;
-            // Background classroom gradient
+            // Background classroom gradient (warm academic tone)
             const bgGrad = ctx.createLinearGradient(0, 0, 640, 480);
-            bgGrad.addColorStop(0, '#1e293b');
-            bgGrad.addColorStop(1, '#0f172a');
+            bgGrad.addColorStop(0, '#0f172a');
+            bgGrad.addColorStop(1, '#1e293b');
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, 640, 480);
 
@@ -547,24 +551,40 @@
                 ctx.moveTo(i, 0); ctx.lineTo(i, 480); ctx.stroke();
             }
 
-            // Student Body / Shoulders
-            ctx.fillStyle = '#2563eb';
+            // Student Body / Shoulders (Royal Blue College Uniform)
+            ctx.fillStyle = '#1e3a8a';
             ctx.beginPath();
             ctx.ellipse(320, 470, 160, 110, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Neck
-            ctx.fillStyle = '#e2b388';
-            ctx.fillRect(295, 300, 50, 70);
+            // White Collar & Tie
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(295, 330); ctx.lineTo(320, 370); ctx.lineTo(345, 330); ctx.fill();
+            ctx.fillStyle = '#b91c1c'; // Maroon tie
+            ctx.beginPath();
+            ctx.moveTo(315, 360); ctx.lineTo(325, 360); ctx.lineTo(322, 420); ctx.lineTo(318, 420); ctx.fill();
 
-            // Head / Face
-            ctx.fillStyle = '#f3c79a';
+            // Neck (Warm Indian skin tone)
+            ctx.fillStyle = '#b77c55';
+            ctx.fillRect(295, 300, 50, 45);
+
+            // Head / Face (Authentic Indian tan skin tone)
+            ctx.fillStyle = '#c68d63';
             ctx.beginPath();
             ctx.ellipse(320, 240, 85, 110, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Hair
-            ctx.fillStyle = '#1c1917';
+            // Traditional Sandalwood Tilak / Pottu
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(312, 178, 16, 3);
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(320, 184, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Hair (Dark Indian student style)
+            ctx.fillStyle = '#171412';
             ctx.beginPath();
             ctx.arc(320, 190, 88, Math.PI * 0.8, Math.PI * 2.2);
             ctx.fill();
@@ -585,7 +605,7 @@
             }
 
             // Nose
-            ctx.strokeStyle = '#d49b6a';
+            ctx.strokeStyle = '#9c6644';
             ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.moveTo(320, 235);
@@ -594,11 +614,26 @@
             ctx.stroke();
 
             // Smile
-            ctx.strokeStyle = '#991b1b';
+            ctx.strokeStyle = '#881337';
             ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.arc(320, 280, 22, 0.2, Math.PI - 0.2);
             ctx.stroke();
+
+            // DSU College Lanyard and ID badge on shirt
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(270, 340); ctx.lineTo(300, 420); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(370, 340); ctx.lineTo(340, 420); ctx.stroke();
+
+            ctx.fillStyle = '#0f2952';
+            ctx.fillRect(250, 420, 140, 48);
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = 'bold 9px sans-serif';
+            ctx.fillText('DHANALAKSHMI SRINIVASAN', 255, 435);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '8px monospace';
+            ctx.fillText(activeStudentCode + ' • TAMIL NADU', 255, 452);
 
             // Biometric HUD scan brackets
             ctx.strokeStyle = '#38bdf8';
@@ -607,9 +642,9 @@
             ctx.strokeRect(bx, by, bw, bh);
 
             ctx.fillStyle = '#38bdf8';
-            ctx.font = '12px monospace';
-            ctx.fillText('BIOMETRIC TARGET LOCK: APEX-24-001', 222, 112);
-            ctx.fillText(`FRAME #${tick} • LIVENESS 99.4%`, 222, 380);
+            ctx.font = '11px monospace';
+            ctx.fillText(`TARGET: ${activeStudentCode} (${activeStudentName})`, 222, 112);
+            ctx.fillText('DHANALAKSHMI SRINIVASAN UNIV • TRICHY', 222, 380);
 
         }, 80);
     }
@@ -641,6 +676,8 @@
         let frameB64 = '';
         if (isVirtualCam) {
             frameB64 = virtualCanvas.toDataURL('image/jpeg', 0.9);
+            await processFrameWithServer(frameB64, activeStudentCode);
+            return;
         } else if (video && video.videoWidth > 0 && video.style.display !== 'none') {
             hiddenCanvas.width = video.videoWidth;
             hiddenCanvas.height = video.videoHeight;
@@ -685,10 +722,18 @@
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(0, 0, 320, 320);
 
-        // Face oval
-        ctx.fillStyle = '#f3c79a';
+        // Face oval (Warm Indian skin tone)
+        ctx.fillStyle = '#c68d63';
         ctx.beginPath();
         ctx.arc(160, 160, 105, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Forehead Tilak
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(152, 108, 16, 3);
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(160, 114, 3, 0, Math.PI * 2);
         ctx.fill();
 
         // Eyes

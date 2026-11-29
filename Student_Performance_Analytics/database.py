@@ -947,3 +947,9 @@ def seed_trending_courses_and_batches():
 init_db()
 seed_demo_data()
 seed_trending_courses_and_batches()
+
+try:
+    from seed_dsu import seed_dsu
+    seed_dsu()
+except Exception as e:
+    pass
